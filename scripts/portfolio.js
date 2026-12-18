@@ -32,7 +32,6 @@
             "hero.intro": "Business Administration graduate from Kyungdong University, based in Sokcho, South Korea. I help teams make clearer decisions and communicate better — in English and Korean.",
             "hero.resume": "Download Resume",
             "hero.contact": "Get in touch",
-            "stats.gpa": "GPA / 4.5",
             "stats.topikLabel": "Korean proficiency",
             "stats.kiipLabel": "Social integration",
             "stats.years": "years experience",
@@ -67,7 +66,7 @@
             "edu.title": "Academic background.",
             "edu.school": "Kyungdong University",
             "edu.major": "Business Administration",
-            "edu.meta": "2022.03 – 2026.08 · GPA 3.62 / 4.5",
+            "edu.meta": "2022.03 – 2026.08",
             "edu.badge": "Graduated",
             "skills.eyebrow": "Skills",
             "skills.title": "Tools I work with.",
@@ -102,8 +101,7 @@
             "contact.resumeText": "Download it in English or Korean — ready to forward.",
             "contact.resumeEn": "English Resume (PDF)",
             "contact.resumeKr": "Korean Resume (PDF)",
-            "footer.copyright": "Omar Adhan · All rights reserved.",
-            "footer.built": "Built from scratch with HTML, CSS & JavaScript."
+            "footer.copyright": "Omar Adhan · All rights reserved."
         },
         ko: {
             "a11y.skip": "본문으로 건너뛰기",
@@ -121,7 +119,6 @@
             "hero.intro": "경동대학교 경영학과 졸업. 대한민국 속초에서 활동하며 영어와 한국어로 팀의 의사결정과 커뮤니케이션을 돕습니다.",
             "hero.resume": "이력서 다운로드",
             "hero.contact": "연락하기",
-            "stats.gpa": "학점 / 4.5",
             "stats.topikLabel": "한국어 능력",
             "stats.kiipLabel": "사회통합프로그램",
             "stats.years": "년 경력",
@@ -156,7 +153,7 @@
             "edu.title": "학력 사항.",
             "edu.school": "경동대학교",
             "edu.major": "경영학과",
-            "edu.meta": "2022.03 – 2026.08 · 학점 3.62 / 4.5",
+            "edu.meta": "2022.03 – 2026.08",
             "edu.badge": "졸업",
             "skills.eyebrow": "기술 및 역량",
             "skills.title": "사용하는 도구.",
@@ -191,8 +188,7 @@
             "contact.resumeText": "영문 또는 국문으로 다운로드해 바로 전달할 수 있습니다.",
             "contact.resumeEn": "영문 이력서 (PDF)",
             "contact.resumeKr": "국문 이력서 (PDF)",
-            "footer.copyright": "오마르 아드한 · 모든 권리 보유.",
-            "footer.built": "HTML, CSS & JavaScript로 직접 제작."
+            "footer.copyright": "오마르 아드한 · 모든 권리 보유."
         }
     };
 
@@ -298,6 +294,51 @@
         sections.forEach(function (item) { spy.observe(item.target); });
     }
 
+    /* ------------------------------------------------------- scroll reveal */
+    function initReveal() {
+        if (!("IntersectionObserver" in window)) return;
+        try {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        } catch (e) { /* continue */ }
+
+        var targets = Array.prototype.slice.call(document.querySelectorAll(
+            ".hero-copy, .hero-stats, .section-eyebrow, .section-title, .section-sub, " +
+            ".about-card, .timeline-item, .edu-card, .skill-group, .work-card, " +
+            ".lang-card, .contact-card, .contact-cta"
+        ));
+
+        function cleanup(el) {
+            el.style.transitionDelay = "";
+            el.classList.remove("reveal", "is-visible");
+        }
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var el = entry.target;
+                el.classList.add("is-visible");
+                observer.unobserve(el);
+
+                el.addEventListener("transitionend", function onEnd(e) {
+                    if (e.target !== el || e.propertyName !== "opacity") return;
+                    el.removeEventListener("transitionend", onEnd);
+                    cleanup(el);
+                });
+                /* Fallback if transitionend never fires (interrupted / tab hidden). */
+                setTimeout(function () { cleanup(el); }, 1400);
+            });
+        }, { threshold: 0, rootMargin: "0px 0px -60px 0px" });
+
+        targets.forEach(function (el) {
+            el.classList.add("reveal");
+            var siblings = targets.filter(function (t) { return t.parentElement === el.parentElement; });
+            if (siblings.length > 1) {
+                el.style.transitionDelay = Math.min(siblings.indexOf(el) * 90, 450) + "ms";
+            }
+            observer.observe(el);
+        });
+    }
+
     /* --------------------------------------- progress, back-to-top, year */
     function initChrome() {
         var progress = byId("reading-progress");
@@ -399,6 +440,7 @@
         applyLanguage(currentLang);
         initMenu();
         initScrollSpy();
+        initReveal();
         initChrome();
         initLightbox();
         initCopy();
